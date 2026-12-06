@@ -1,0 +1,7 @@
+# Reflection
+
+This prototype demonstrates the full lead lifecycle with a deliberately small, transparent architecture. The strongest design choice is separating probabilistic extraction from deterministic decisions: the LLM may help structure messy language, but code owns score thresholds, state transitions, opt-out suppression and sensitive-case handover. That makes the workflow easier to audit and safer against prompt injection.
+
+The main limitation is that the evaluation set is synthetic and only 30 records. It is useful for repeatable regression checks but cannot establish production accuracy, especially for regional-language messages and ambiguous intent. The confidence value is a completeness heuristic rather than a statistically calibrated probability. The optional LLM path also needs provider usage instrumentation before cost and latency can be reported credibly. In fallback mode the cost is zero and processing is local.
+
+The next iteration would add a larger human-labelled dataset, field-level extraction gold labels, calibration, robust multilingual evaluation, retry/backoff with a durable queue, Supabase/Postgres, authentication and role-based review. I would then add approved email or WhatsApp delivery and a real calendar integration only after consent, rate limits and human confirmation are designed. Observability traces and reviewer feedback would support a measured feedback loop.

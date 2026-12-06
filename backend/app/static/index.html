@@ -1,0 +1,198 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LeadFlow AI | Lead Automation Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">L</div>
+            <div>
+                <h2>LeadFlow AI</h2>
+                <p>Lead Automation Platform</p>
+            </div>
+        </div>
+
+        <nav>
+            <a class="active" href="/">▦ &nbsp; Dashboard</a>
+            <a href="#leads">♙ &nbsp; Leads</a>
+            <a href="#performance">◷ &nbsp; Performance</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <span class="status-dot"></span>
+            System operational
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">OVERVIEW</p>
+                <h1>Lead Management Dashboard</h1>
+                <p class="subtitle">Capture, qualify, score and manage your leads.</p>
+            </div>
+            <button id="refreshBtn">↻ Refresh Data</button>
+        </header>
+
+        <section class="welcome-panel">
+            <div>
+                <p class="eyebrow">AI-POWERED AUTOMATION</p>
+                <h2>Turn conversations into opportunities.</h2>
+                <p>Monitor lead quality, qualification and follow-up activity from one place.</p>
+            </div>
+            <div class="welcome-symbol">✦</div>
+        </section>
+        
+<section class="leads-section add-lead-section">
+    <div class="section-heading">
+        <div>
+            <h2>＋ Add New Lead</h2>
+            <p>Capture and automatically qualify a new prospect.</p>
+        </div>
+        <span class="form-label">AI POWERED</span>
+    </div>
+
+    <form id="leadForm">
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="leadName">Full Name</label>
+                <input type="text" id="leadName" placeholder="Enter full name">
+            </div>
+
+            <div class="form-group">
+                <label for="leadEmail">Email Address</label>
+                <input type="email" id="leadEmail" placeholder="Enter email address">
+            </div>
+
+            <div class="form-group">
+                <label for="leadPhone">Phone Number</label>
+                <input type="tel" id="leadPhone" placeholder="Enter phone number">
+            </div>
+
+            <div class="form-group">
+                <label for="leadCompany">Company</label>
+                <input type="text" id="leadCompany" placeholder="Company name">
+            </div>
+
+            <div class="form-group">
+                <label for="leadLocation">Location</label>
+                <input type="text" id="leadLocation" placeholder="City or location">
+            </div>
+
+            <div class="form-group">
+                <label for="leadSource">Lead Source</label>
+                <select id="leadSource" required>
+                    <option value="website">Website</option>
+                    <option value="instagram">Instagram</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group message-group">
+            <label for="leadMessage">Lead Requirement / Message *</label>
+            <textarea
+                id="leadMessage"
+                rows="4"
+                maxlength="5000"
+                placeholder="Describe the prospect's requirements..."
+                required></textarea>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" id="submitLeadBtn">
+                Analyse & Add Lead →
+            </button>
+            <span id="formMessage" role="status"></span>
+        </div>
+    </form>
+</section>
+
+
+        <section class="stats-grid" id="performance">
+            <article class="stat-card">
+                <p>Total Leads</p>
+                <h2 id="totalLeads">0</h2>
+                <span>All captured leads</span>
+            </article>
+            <article class="stat-card hot">
+                <p>Hot Leads</p>
+                <h2 id="hotLeads">0</h2>
+                <span>Priority opportunities</span>
+            </article>
+            <article class="stat-card warm">
+                <p>Warm Leads</p>
+                <h2 id="warmLeads">0</h2>
+                <span>Follow-up required</span>
+            </article>
+            <article class="stat-card cold">
+                <p>Cold Leads</p>
+                <h2 id="coldLeads">0</h2>
+                <span>Nurture opportunities</span>
+            </article>
+            <article class="stat-card review">
+                <p>Human Review</p>
+                <h2 id="humanReviews">0</h2>
+                <span>Needs human attention</span>
+            </article>
+        </section>
+
+        <section class="leads-section" id="leads">
+            <div class="section-heading">
+                <div>
+                    <h2>Recent Leads</h2>
+                    <p>Review and monitor captured prospects.</p>
+                </div>
+                <span id="leadCount">0 leads</span>
+            </div>
+
+            <div class="filters">
+                <input id="searchInput" type="search" placeholder="Search leads...">
+                <select id="scoreFilter">
+                    <option value="all">All Scores</option>
+                    <option value="hot">Hot</option>
+                    <option value="warm">Warm</option>
+                    <option value="cold">Cold</option>
+                </select>
+                <select id="sourceFilter">
+                    <option value="all">All Sources</option>
+                    <option value="website">Website</option>
+                    <option value="instagram">Instagram</option>
+                </select>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Lead</th>
+                            <th>Company</th>
+                            <th>Source</th>
+                            <th>Score</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leadTable">
+                        <tr>
+                            <td colspan="6" class="empty-state">Loading leads...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p id="lastUpdated" class="last-updated">Waiting for data...</p>
+        </section>
+
+        <footer>
+            LeadFlow AI · Intelligent Lead Automation
+            <span id="systemStatus">Connecting to backend...</span>
+        </footer>
+    </main>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

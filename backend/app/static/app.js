@@ -20,6 +20,16 @@ async function fetchJSON(url) {
     return response.json();
 }
 
+function escapeHTML(value) {
+    return String(value ?? "—").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
 function getScore(lead) {
     return String(
         lead.score ??
@@ -139,7 +149,10 @@ function renderLeads() {
             : "unknown";
 
         return `
-            <tr>
+            <tr class="clickable-lead"
+                data-lead-id="${escapeHTML(lead.id)}"
+                title="Click to view lead details"
+                style="cursor:pointer">
                 <td><strong>${escapeHTML(getName(lead))}</strong></td>
                 <td>${escapeHTML(getCompany(lead))}</td>
                 <td>${escapeHTML(getSource(lead))}</td>
@@ -154,15 +167,165 @@ function renderLeads() {
     }).join("");
 }
 
-function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g, char => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-    })[char]);
+// Create the lead details popup
+function createDetailsModal() {
+    if (document.getElementById("leadDetailsModal")) return;
+
+    const modal = document.createElement("div");
+    modal.id = "leadDetailsModal";
+
+    modal.innerHTML = `
+        <div class="lead-modal-content">
+            <button class="lead-modal-close" id="closeLeadModal"
+                aria-label="Close">&times;</button>
+            <div id="leadModalBody"></div>
+        </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    modal.addEventListener("click", event => {
+        if (event.target === modal) closeLeadModal();
+    });
+
+    document.getElementById("closeLeadModal")
+        .addEventListener("click", closeLeadModal);
 }
+
+function closeLeadModal() {
+    const modal = document.getElementById("leadDetailsModal");
+    if (modal) modal.style.display = "none";
+}
+
+function renderHistory(history) {
+    if (!Array.isArray(history) || history.length === 0) {
+        return "<p>No activity history available.</p>";
+    }
+
+    return `
+        <div class="lead-history">
+            ${history.map(item => `
+                <div class="lead-history-item">
+                    <div class="history-dot"></div>
+                    <div>
+                        <strong>${escapeHTML(
+                            String(item.event ?? "Activity")
+                                .replaceAll("_", " ")
+                            )}</strong>
+                        <p>${escapeHTML(item.detail ?? "")}</p>
+                        <small>${escapeHTML(
+                            item.at ? new Date(item.at).toLocaleString() : ""
+                        )}</small>
+                    </div>
+                </div>
+            `).join("")}
+        </div>
+    `;
+}
+
+async function openLead(leadId) {
+    createDetailsModal();
+
+    const modal = document.getElementById("leadDetailsModal");
+    const body = document.getElementById("leadModalBody");
+
+    modal.style.display = "flex";
+    body.innerHTML = "<p class='modal-loading'>Loading lead details...</p>";
+
+    try {
+        const lead = await fetchJSON(
+            `/leads/${encodeURIComponent(leadId)}`
+        );
+
+        const qualification = lead.qualification ?? {};
+        const score = String(lead.score ?? "Unknown").toLowerCase();
+
+        body.innerHTML = `
+            <p class="modal-eyebrow">LEAD PROFILE</p>
+            <h2>${escapeHTML(getName(lead))}</h2>
+            <p class="modal-company">${escapeHTML(getCompany(lead))}</p>
+
+            <div class="modal-score-row">
+                <span class="score-badge score-${["hot","warm","cold"].includes(score) ? score : "unknown"}">
+                    ${escapeHTML(lead.score ?? "Unknown")} Lead
+                </span>
+                <span class="modal-status">${escapeHTML(lead.status)}</span>
+            </div>
+
+            <div class="modal-section">
+                <h3>Contact Information</h3>
+                <div class="modal-grid">
+                    <div><small>Email</small><p>${escapeHTML(lead.email)}</p></div>
+                    <div><small>Phone</small><p>${escapeHTML(lead.phone)}</p></div>
+                    <div><small>Company</small><p>${escapeHTML(getCompany(lead))}</p></div>
+                    <div><small>Location</small><p>${escapeHTML(qualification.location ?? lead.location)}</p></div>
+                    <div><small>Source</small><p>${escapeHTML(lead.source)}</p></div>
+                    <div><small>Created</small><p>${escapeHTML(getDate(lead))}</p></div>
+                </div>
+            </div>
+
+            <div class="modal-section">
+                <h3>Lead Requirement</h3>
+                <p class="modal-message">${escapeHTML(lead.message)}</p>
+            </div>
+
+            <div class="modal-section">
+                <h3>AI Qualification</h3>
+                <div class="modal-grid">
+                    <div><small>Budget</small><p>${escapeHTML(qualification.budget)}</p></div>
+                    <div><small>Timeline</small><p>${escapeHTML(qualification.timeline)}</p></div>
+                    <div><small>Decision Maker</small><p>${qualification.decision_maker === true ? "Yes" : qualification.decision_maker === false ? "No" : "Unknown"}</p></div>
+                    <div><small>Confidence</small><p>${lead.confidence != null ? (Number(lead.confidence) * 100).toFixed(0) + "%" : "—"}</p></div>
+                </div>
+                <div class="modal-field">
+                    <small>Qualification Need</small>
+                    <p>${escapeHTML(qualification.need)}</p>
+                </div>
+                <div class="modal-field">
+                    <small>Missing Information</small>
+                    <p>${escapeHTML(
+                        Array.isArray(qualification.missing_fields)
+                            ? qualification.missing_fields.join(", ") || "None"
+                            : "—"
+                    )}</p>
+                </div>
+                <div class="modal-field">
+                    <small>AI Score Reason</small>
+                    <p>${escapeHTML(lead.reason)}</p>
+                </div>
+            </div>
+
+            <div class="modal-section">
+                <h3>Activity History</h3>
+                ${renderHistory(lead.history)}
+            </div>
+        `;
+
+    } catch (error) {
+        console.error("Lead details error:", error);
+        body.innerHTML = `
+            <h2>Unable to load lead details</h2>
+            <p>${escapeHTML(error.message)}</p>
+            <p>Please try again.</p>
+        `;
+    }
+}
+
+// Handle clicks on lead rows
+document.getElementById("leadTable").addEventListener("click", event => {
+    const row = event.target.closest("tr[data-lead-id]");
+
+    if (!row) return;
+
+    const leadId = row.dataset.leadId;
+
+    if (leadId) openLead(leadId);
+});
+
+// Close popup with Escape key
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") closeLeadModal();
+});
 
 async function loadDashboard() {
     const systemStatus = document.getElementById("systemStatus");
@@ -283,5 +446,4 @@ scoreFilter.addEventListener("change", renderLeads);
 sourceFilter.addEventListener("change", renderLeads);
 
 loadDashboard();
-
 setInterval(loadDashboard, 30000);
